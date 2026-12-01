@@ -139,14 +139,14 @@ def correlation(accounts, crackedDict, **kwargs):
             kwargs["showMatchingDomainsFile"]
             and (
                 not account.domain
-                or not account.domain in kwargs["showMatchingDomainsFile"]
+                or account.domain not in kwargs["showMatchingDomainsFile"]
             )
         ):
             continue
 
         if account.findPassword(crackedDict):
             if kwargs["showStats"]:
-                if not account.password in passwordCount:
+                if account.password not in passwordCount:
                     passwordCount[account.password] = {True: 0, False: 0}
 
                 passwordCount[account.password][account.status] += 1
@@ -156,7 +156,7 @@ def correlation(accounts, crackedDict, **kwargs):
             else:
                 disabledAcc.add(account)
         elif kwargs["showStats"] or kwargs["showUncracked"]:
-            if not account.ntHash in passwordCount:
+            if account.ntHash not in passwordCount:
                 passwordCount[account.ntHash] = {True: 0, False: 0}
             passwordCount[account.ntHash][account.status] += 1
             if account.status:
@@ -179,7 +179,7 @@ def findAccountsWithPassword(accounts, password, **kwargs):
 
 def findAccountsWithNTHash(accounts, ntHash, **kwargs):
     result = set()
-    isRegex = type(ntHash) == re.Pattern
+    isRegex = type(ntHash) is re.Pattern
     for account in accounts:
         if (isRegex and ntHash.match(account.ntHash)) or account.ntHash == ntHash:
             result.add(account)
@@ -1140,8 +1140,7 @@ def main():
     )
     args = parser.parse_args()
 
-    if args.time or args.verbose:
-        startTime = decimal.Decimal(time())
+    startTime = decimal.Decimal(time())
 
     if args.showMatchingDomain:
         if not args.showMatchingDomain.startswith("^"):
